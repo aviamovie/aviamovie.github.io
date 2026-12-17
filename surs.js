@@ -143,7 +143,8 @@
                 Lampa.Utils.putScriptAsync(  
                     [ 'https://aviamovie.github.io/v3/surs.js',
                       'https://aviamovie.github.io/v3/surs_nav_buttons.js',
-                      'https://aviamovie.github.io/v3/surs_rows.js'   // стриминги + жанры
+                      'https://aviamovie.github.io/v3/surs_rows.js',   // стриминги + жанры
+                      'https://aviamovie.github.io/v3/surs_new_year.js' // новогодние каникулы
                     ],   
                     function () {  
                         console.log('SURS (v3) загружен.');  
