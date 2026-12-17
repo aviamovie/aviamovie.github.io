@@ -29,6 +29,7 @@
 
     var CONFIG = {
         source: 'surs_newyear',
+        component: 'surs_newyear',    // своё имя компонента страницы (см. registerComponent)
         position: 1,              // второй кнопкой в навигационном ряду
         seasonOnly: true,         // кнопка видна только в сезон (false — круглый год)
         season: { from: '12-17', to: '01-10' },  // ММ-ДД, через Новый год: 17 декабря – 10 января
@@ -441,14 +442,33 @@
         };
 
         Lampa.Api.sources[CONFIG.source] = source;
+        registerComponent();
         return true;
+    }
+
+    /**
+     * Своё имя компонента — тот же штатный компонент главной, но под именем
+     * CONFIG.component. Иначе Lampa считает страницу главной: «Главная» в меню
+     * и Home на пульте делают Activity.replace() текущей страницы, и вместо
+     * главной снова открываются «Новогодние каникулы» (без ряда кнопок).
+     */
+    var pageComponent = 'main';
+
+    function registerComponent() {
+        try {
+            var C = Lampa.Component;
+            if (C && typeof C.get === 'function' && typeof C.add === 'function' && C.get('main')) {
+                if (!C.get(CONFIG.component)) C.add(CONFIG.component, C.get('main'));
+                pageComponent = CONFIG.component;
+            }
+        } catch (e) {}
     }
 
     function openPage() {
         Lampa.Activity.push({
             url: '',
             title: t('surs_ny_title'),
-            component: 'main',
+            component: pageComponent,
             source: CONFIG.source,
             page: 1
         });
