@@ -11,6 +11,15 @@
     if (window.plugin_surs_ready) return;
     window.plugin_surs_ready = true;
 
+    // версия модуля — показывается в Настройки → SURS → «Версия SURS».
+    // При выкладке новой версии менять номер и дату.
+    window.surs_versions = window.surs_versions || {};
+    window.surs_versions.core = {
+        version: '3.2.0',
+        date: '17.12.2026',
+        src: (document.currentScript && document.currentScript.src) || ''
+    };
+
     /* =====================================================================
      *  КОНФИГ
      * ===================================================================== */
@@ -1947,6 +1956,56 @@
                 refreshDescriptions();
             });
         });
+
+        /* ---- последним: версия ---- */
+
+        addButton('surs_version', t('surs_version'), function () {
+            var core = moduleVersions()[0];
+            return core.info ? core.info.version + ' · ' + core.info.date + (core.host ? ' · ' + core.host : '') : t('surs_version_unknown');
+        }, function () {
+            showVersions(backTo('settings_component'));
+        });
+    }
+
+    /* ---------------- версия ---------------- */
+
+    var MODULES = [
+        { key: 'core', title: 'surs_module_core' },
+        { key: 'nav', title: 'surs_module_nav' },
+        { key: 'rows', title: 'surs_module_rows' },
+        { key: 'new_year', title: 'surs_module_new_year' }
+    ];
+
+    /** Хост, откуда загружен файл: aviamovie.github.io / aviamovie.online … */
+    function hostOf(src) {
+        var m = String(src || '').match(/^https?:\/\/([^\/?#]+)/);
+        return m ? m[1] : '';
+    }
+
+    function moduleVersions() {
+        var all = window.surs_versions || {};
+        return MODULES.map(function (m) {
+            var info = all[m.key];
+            return { title: t(m.title), info: info || null, host: info ? hostOf(info.src) : '' };
+        });
+    }
+
+    /** Список модулей: версия, дата, откуда загружен */
+    function showVersions(back) {
+        Lampa.Select.show({
+            title: t('surs_version'),
+            items: moduleVersions().map(function (m) {
+                return {
+                    title: m.title + (m.info ? ' — ' + m.info.version : ''),
+                    subtitle: m.info
+                        ? m.info.date + (m.info.src ? ' · ' + String(m.info.src).replace(/^https?:\/\//, '').replace(/\?.*$/, '') : '')
+                        : t('surs_module_missing'),
+                    noenter: true
+                };
+            }),
+            onSelect: back,
+            onBack: back
+        });
     }
 
     function regionsLabel(items) {
@@ -2150,6 +2209,13 @@
             surs_refresh_main_description: L('Главная SURS также обновляется сама при выходе из настроек, если что-то изменилось', 'SURS main page also refreshes itself when you leave settings after changes', 'Головна SURS також оновлюється сама при виході з налаштувань, якщо щось змінилося'),
             surs_reset:                  L('Сбросить настройки SURS', 'Reset SURS settings', 'Скинути налаштування SURS'),
             surs_reset_description:      L('Только для текущего профиля', 'Current profile only', 'Тільки для поточного профілю'),
+            surs_version:                 L('Версия SURS', 'SURS version', 'Версія SURS'),
+            surs_version_unknown:         L('Неизвестна', 'Unknown', 'Невідома'),
+            surs_module_core:             L('Ядро SURS', 'SURS core', 'Ядро SURS'),
+            surs_module_nav:              L('Кнопки навигации', 'Navigation buttons', 'Кнопки навігації'),
+            surs_module_rows:             L('Стриминги, жанры, студии', 'Streaming, genres, studios', 'Стрімінги, жанри, студії'),
+            surs_module_new_year:         L('Новогодние каникулы', 'New Year holidays', 'Новорічні канікули'),
+            surs_module_missing:          L('Не загружен', 'Not loaded', 'Не завантажено'),
             surs_reset_done:             L('Настройки сброшены', 'Settings reset', 'Налаштування скинуто'),
 
             // используются модулем surs_nav_buttons.js
@@ -2192,7 +2258,8 @@
 
         // API для других модулей
         window.SURS = {
-            version: '3.1',
+            version: window.surs_versions.core.version,
+            versions: moduleVersions,
             screen: CONFIG.liteScreen,
             settings: Settings,
             sourceNames: sourceNames,

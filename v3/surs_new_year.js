@@ -27,6 +27,15 @@
     if (window.surs_new_year_ready) return;
     window.surs_new_year_ready = true;
 
+    // версия модуля — показывается в Настройки → SURS → «Версия SURS».
+    // При выкладке новой версии менять номер и дату.
+    window.surs_versions = window.surs_versions || {};
+    window.surs_versions.new_year = {
+        version: '3.2.0',
+        date: '17.12.2026',
+        src: (document.currentScript && document.currentScript.src) || ''
+    };
+
     var CONFIG = {
         source: 'surs_newyear',
         component: 'surs_newyear',    // своё имя компонента страницы (см. registerComponent)

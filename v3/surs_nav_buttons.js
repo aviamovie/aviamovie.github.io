@@ -4,6 +4,15 @@
     if (window.plugin_custom_buttons_ready) return;
     window.plugin_custom_buttons_ready = true;
 
+    // версия модуля — показывается в Настройки → SURS → «Версия SURS».
+    // При выкладке новой версии менять номер и дату.
+    window.surs_versions = window.surs_versions || {};
+    window.surs_versions.nav = {
+        version: '3.2.0',
+        date: '17.12.2026',
+        src: (document.currentScript && document.currentScript.src) || ''
+    };
+
     var ROW_NAME = 'surs_buttons';
     var NAV_WAIT_MAX = 3000;
 
