@@ -3,6 +3,15 @@
  
     if (window.surs_rows_ready) return;
     window.surs_rows_ready = true;
+
+    // версия модуля — показывается в Настройки → SURS → «Версия SURS».
+    // При выкладке новой версии менять номер и дату.
+    window.surs_versions = window.surs_versions || {};
+    window.surs_versions.rows = {
+        version: '3.2.0',
+        date: '17.12.2026',
+        src: (document.currentScript && document.currentScript.src) || ''
+    };
  
     // старые модули не должны регистрировать свои ряды повторно
     window.streaming_buttons_ready = true;
