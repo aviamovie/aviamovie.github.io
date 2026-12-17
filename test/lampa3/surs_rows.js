@@ -808,15 +808,20 @@
 
     function register() {
         ROWS.forEach(function (row) {
-            row.loader.__surs_spread = row.name;
-
             Lampa.ContentRows.add({
                 index: row.index,
                 name: row.name,
                 title: t(row.title),
                 screen: ['main'],
+                // каждый раз новая функция: свежая Lampa помечает загрузчик ряда
+                // (part_taken) прямо на функции и при следующей сборке главной
+                // пропускает помеченный — общий row.loader пропал бы со второго раза
                 call: function () {
-                    return row.loader;
+                    var loader = function (call) {
+                        return row.loader(call);
+                    };
+                    loader.__surs_spread = row.name;
+                    return loader;
                 }
             });
         });
