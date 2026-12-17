@@ -30,7 +30,7 @@
     var CONFIG = {
         source: 'surs_newyear',
         position: 1,              // второй кнопкой в навигационном ряду
-        seasonOnly: false,        // true — кнопка видна только в сезон
+        seasonOnly: true,         // кнопка видна только в сезон (false — круглый год)
         season: { from: '12-01', to: '01-15' },  // ММ-ДД, через Новый год
         partsLimit: 6,            // рядов за одну порцию загрузки
         cacheLife: 60 * 24,       // кеш выдачи — сутки (минуты)
