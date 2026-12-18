@@ -15,8 +15,8 @@
     // При выкладке новой версии менять номер и дату.
     window.surs_versions = window.surs_versions || {};
     window.surs_versions.core = {
-        version: '3.2.0',
-        date: '17.12.2026',
+        version: '3.2.2',
+        date: '18.12.2026',
         src: (document.currentScript && document.currentScript.src) || ''
     };
 
@@ -25,7 +25,7 @@
      * ===================================================================== */
 
     var CONFIG = {
-        partsLimit: 9,          // сколько рядов грузится за одну порцию (Api.partNext)
+        partsLimit: 6,          // сколько рядов грузится за одну порцию (Api.partNext), как в самой Lampa
         wideChance: 0.2,        // вероятность, что ряд будет отрисован широкими карточками
         cacheLife: 60 * 6,      // кеш запросов TMDB в минутах (Lampa.Request cache, V3)
         liteScreen: 'surs',     // экран ContentRows для источников NEW / KIDS / RUS
