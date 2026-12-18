@@ -60,15 +60,15 @@
     // Варианты сортировки
     var sortOptionsTV = [
         { id: 'first_air_date.desc', title: 'sursSelect_first_air_date_desc', extraParams: '' },
-        { id: 'vote_average.desc', title: 'sursSelect_vote_average_desc', extraParams: '' },
         { id: 'popularity.desc', title: 'sursSelect_popularity_desc', extraParams: '' },
+        { id: 'vote_average.desc', title: 'sursSelect_vote_average_desc', extraParams: '' },
         { id: 'vote_count.desc', title: 'sursSelect_vote_count_desc', extraParams: '' }
     ];
 
     var sortOptionsMovie = [
         { id: 'release_date.desc', title: 'sursSelect_first_air_date_desc', extraParams: '' },
-        { id: 'vote_average.desc', title: 'sursSelect_vote_average_desc', extraParams: '' },
         { id: 'popularity.desc', title: 'sursSelect_popularity_desc', extraParams: '' },
+        { id: 'vote_average.desc', title: 'sursSelect_vote_average_desc', extraParams: '' },
         { id: 'revenue.desc', title: 'sursSelect_revenue_desc', extraParams: '' }
     ];
 
@@ -402,25 +402,56 @@
         });
     }
 
-    // Выбор сортировки
+    // ключи сортировок — те же, что у страниц студий и жанров (surs_rows.js)
+    var SORT_KEYS = {
+        'first_air_date.desc': 'new',
+        'release_date.desc': 'new',
+        'popularity.desc': 'popular',
+        'vote_average.desc': 'rating',
+        'vote_count.desc': 'votes',
+        'revenue.desc': 'revenue'
+    };
+
+    function has(str, part) {
+        return String(str).indexOf(part) !== -1;
+    }
+
+    // Выбор сортировки: страница с кнопками сортировок (как у студий и жанров),
+    // если её нет (старая Lampa / нет surs_rows.js) — прежнее меню сортировок
     function showSortList(service) {
-        var isMovie = service.isMovie !== undefined ? service.isMovie : service.url.startsWith('discover/movie');
+        var isMovie = service.isMovie !== undefined ? service.isMovie : service.url.indexOf('discover/movie') === 0;
         var currentSortOptions = isMovie ? sortOptionsMovie : sortOptionsTV;
         var sortItems = [];
 
         for (var i = 0; i < currentSortOptions.length; i++) {
-            sortItems.push({
-                title: Lampa.Lang.translate(currentSortOptions[i].title),
-                sort: applySortParams(currentSortOptions[i], {
-                    isRussian: service.isRussian || service.url.includes('with_original_language=ru'),
-                    isStreaming: service.isStreaming || service.url.includes('with_networks='),
-                    isGlobalStreaming: service.isGlobalStreaming,
-                    isKids: service.isKids || false,
-                    isDorama: service.isDorama || false,
-                    isTurkish: service.isTurkish || false,
-                    isMovie: isMovie
-                })
+            var sort = applySortParams({
+                id: currentSortOptions[i].id,
+                title: currentSortOptions[i].title,
+                extraParams: ''
+            }, {
+                isRussian: service.isRussian || has(service.url, 'with_original_language=ru'),
+                isStreaming: service.isStreaming || has(service.url, 'with_networks='),
+                isGlobalStreaming: service.isGlobalStreaming,
+                isKids: service.isKids || false,
+                isDorama: service.isDorama || false,
+                isTurkish: service.isTurkish || false,
+                isMovie: isMovie
             });
+
+            sortItems.push({
+                title: Lampa.Lang.translate(sort.title),
+                sort: sort,
+                key: SORT_KEYS[sort.id] || sort.id,
+                url: service.url + '&sort_by=' + sort.id + sort.extraParams
+            });
+        }
+
+        if (typeof window.surs_openSortedPage === 'function') {
+            var sorts = sortItems.map(function (item) {
+                return { key: item.key, title: item.title, url: item.url };
+            });
+
+            if (window.surs_openSortedPage(service.title, isMovie ? 'movie' : 'tv', sorts)) return;
         }
 
         Lampa.Select.show({
@@ -430,11 +461,11 @@
                 var sort = sortItem.sort;
                 Lampa.Activity.push({
                     url: service.url + sort.extraParams,
-                    title: service.title + ' - ' + Lampa.Lang.translate(sortItem.title),
+                    title: service.title + ' - ' + sortItem.title,
                     component: 'category_full',
                     card_type: 'true',
                     sort_by: sort.id,
-                    page: 1,
+                    page: 1
                 });
             },
             onBack: function () {
