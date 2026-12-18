@@ -901,6 +901,18 @@
         window.genres_openGenre    = openGenre;
         window.surs_getStudios     = function () { return STUDIOS.slice(); };
         window.surs_openStudio     = openStudio;
+
+        /**
+         * Страница с навигацией по сортировкам для других модулей (surs_select.js).
+         * sorts = [{key, title, url}] — url уже с sort_by и фильтрами.
+         * Активна DEFAULT_SORT («Популярные»), если есть, иначе первая.
+         * Пустой вариант сразу заменяется следующим. false — страница не поддерживается.
+         */
+        window.surs_openSortedPage = function (base, type, sorts) {
+            if (!pageSupported() || !sorts || !sorts.length) return false;
+            Lampa.Activity.push(sortedObject(base, type, sorts, DEFAULT_SORT, true));
+            return true;
+        };
     }
 
     if (Lampa.Manifest.app_digital >= 300) {
